@@ -1,99 +1,92 @@
-# FinMate
+# FinMate App
 
-> 금융이 막막한 20대의 첫 금융 온보딩 모바일 웹앱
+> 20대가 금융을 미루지 않고 **또래 구경 → 오늘의 작은 미션 → AI 그림일기**로 첫 금융 습관을 시작하는 소셜 핀테크 모바일 웹앱
 
-FinMate는 또래의 금융 생활을 구경하고, 내 소비를 돌아보고, 오늘 할 수 있는 작은 미션으로 이어지는 모바일 웹 서비스입니다. 하나금융그룹 × 금융감독원 **2026 청년 금융인재** 결선 진출작(가가제작소 4인 팀)이며, 이 저장소는 프론트엔드 모바일 웹앱입니다.
+[FinMate API (Spring Boot)](https://github.com/gaga-studio/finmate-api) · [합성 데이터셋 (finmate-data)](https://github.com/gaga-studio/finmate-data) · [포트폴리오 상세](https://sjh9714.vercel.app/projects/finmate) · [팀 발표자료](docs/FinMate-발표자료.pptx)
 
-[FinMate API](https://github.com/gaga-studio/finmate-api) · [데이터 프로젝트](https://github.com/gaga-studio/finmate-data) · [포트폴리오 상세](https://sjh9714.vercel.app/projects/finmate) · [팀 발표자료](docs/FinMate-발표자료.pptx)
-
-| 설계 과제 | 한 일 | 결과 |
-|---|---|---|
-| [시연 데이터와 실제 서버 원장을 같은 화면으로 다룬다](#1-시연-데이터와-실제-서버-원장을-같은-화면으로-다룬다) | `src/data/source.tsx` 데이터 경계 분리 · 서버 오류와 `NO_DATA`를 시연 금액으로 숨기지 않음 | 마이 · 피드 더보기 · 기록 탭에서 실제 API 원장 전환 및 오류 · 미적재 상태 분리 검증 |
-| [외부 차트 라이브러리 없이 모바일 5탭 금융 지표를 구현한다](#2-외부-차트-라이브러리-없이-모바일-5탭-금융-지표를-구현한다) | 원장 파생 순수 셀렉터 통일 · 커스텀 SVG + Motion(물잔 · 링 · 라인) · 9:16 Wrapped 이미지 저장 | 차트 라이브러리 의존성 0개 · 일간/주간/월간 전환 및 공유 카드 흐름 구현 |
-
-## 1. 시연 데이터와 실제 서버 원장을 같은 화면으로 다룬다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-data-source-dark.svg"><img src="docs/assets/architecture/story-data-source-light.svg" alt="고정 시연 데이터와 실제 백엔드 API 원장을 같은 화면에서 전환하는 데이터 경계" width="880"/></picture>
-
-**문제**
-
-- 해커톤 발표 · 촬영에는 재현 가능한 고정 시연 데이터가 필요하지만, 백엔드 원장과 연결할 때 별도 화면을 만들면 유지보수가 갈라집니다.
-- 서버 연동 영역에서 API 오류나 미적재 기간(`NO_DATA`)을 조용히 시연 금액으로 덮어쓰면, 사용자가 잘못된 잔액 · 지출을 실제 데이터로 오해합니다.
-
-**해결**
-
-- `src/data/source.tsx`에 데이터 경계를 두고 `VITE_API_URL` 유무로 고정 시연 모드와 서버 모드를 같은 UI 위에서 전환합니다.
-- 서버 모드에서 연결된 영역(마이 예산 카드 · 소비 탑 5, 피드 더보기 월별 또래 평균, 기록 탭 월별 요약 · 날짜별 거래)은 5xx 오류나 `NO_DATA`를 시연 금액으로 숨기지 않고 상태 그대로 보여 줍니다.
-
-**결과**
-
-- Playwright E2E(`e2e/original-ui.spec.ts`, `e2e/spending.spec.ts`)로 5탭 기본 시연, 실제 API 금액 전환, 503 오류 표시, 미적재 날짜 `NO_DATA` 처리를 고정했습니다.
-
-## 2. 외부 차트 라이브러리 없이 모바일 5탭 금융 지표를 구현한다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-ui-flow-dark.svg"><img src="docs/assets/architecture/story-ui-flow-light.svg" alt="또래 탐색에서 소비 회고와 작은 미션 실행으로 이어지는 FinMate 5탭 흐름" width="880"/></picture>
-
-**문제**
-
-- 팀의 97명 설문과 108명 화면 조사에서 20대는 복잡한 숫자 표보다 직관적인 시각 비교와 오늘 당장 할 수 있는 작은 행동에 반응했습니다.
-- 범용 차트 라이브러리는 물잔 수위 게이지나 2축 캐러셀 전환 같은 모바일 인터랙션을 맞추기 어렵고 번들 크기만 커집니다.
-
-**해결**
-
-- 화면의 모든 지표를 거래 원장에서 파생하는 순수 셀렉터(`src/data/selectors.ts`)로 통일했습니다.
-- 물잔 예산 게이지(사인파 루프), 저축 링, 투자 라인 그래프를 외부 차트 라이브러리 없이 커스텀 SVG와 Motion으로 직접 구현하고, 아트 카드를 9:16 Wrapped 이미지로 저장 · 공유할 수 있게 연결했습니다.
-
-**결과**
-
-- 차트 라이브러리 의존성 0개로 모바일 5탭(마이 · 피드 · 분석 · 미션 · 기록)과 일간 · 주간 · 월간 기간 전환, 공유 카드 저장 흐름을 구현했습니다.
-
-## 서비스 화면
-
-![FinMate의 마이 화면과 다섯 탭](docs/assets/screens/demo-desktop.png)
-
-| 화면 | 할 수 있는 일 |
+| 항목 | 내용 |
 |---|---|
-| **마이** | 물잔으로 예산, 게이지로 저축 목표, 그래프로 투자를 확인하고 일간 · 주간 · 월간을 전환합니다. |
-| **피드** | 소득 · 소비 · 지역이 비슷한 또래 그룹과 금융 스토리를 살펴보고 메이트와 비교합니다. |
-| **분석** | AI 코치 시연 대화에서 소비 고민을 입력하고 저축 계획 · 미래 자산 시뮬레이션을 체험합니다. |
-| **미션** | 예산 지키기와 금융 퀴즈 등 작은 미션을 수행하고 포인트 · 챌린지 기록을 확인합니다. |
-| **기록** | 하루의 소비를 그림일기와 일별 수입 · 지출 기록으로 돌아보고 9:16 Wrapped 카드를 저장합니다. |
+| 프로그램 · 성과 | 하나금융그룹 × 금융감독원 **2026 청년 금융인재** 결선 진출 (팀 가가제작소 · 4인 · 2026.04 ~ 2026.08) |
+| 협업 · 담당 범위 | 기획 · 97명 설문 · 108명 컨셉 테스트(팀 협업) / **프론트엔드 5탭 웹앱 · 커스텀 SVG · API 연동 단독 구현** |
+| 핵심 기술 | React 19 · TypeScript · Vite · Tailwind CSS v4 · Motion · React Router 7 · 커스텀 SVG · Playwright |
+
+## 5개 탭 사용자 여정
+
+팀의 97명 설문과 108명 홈 화면 컨셉 테스트에서 20대는 복잡한 숫자 표보다 **직관적인 시각 비교와 오늘 당장 끝내는 작은 행동**에 반응했습니다. 그래서 `피드(동기) → 마이(현재 상태) → 미션(오늘 행동) → 기록(회고) → 분석(미래 투영)`으로 이어지는 5탭 모바일 구조를 설계했습니다.
+
+![FinMate의 마이 화면과 하단 5개 탭](docs/assets/screens/demo-desktop.png)
+
+| 탭 | 사용자 경험 | 데이터 원천 · 핵심 구현 |
+|---|---|---|
+| **마이** | 물잔 예산 게이지 · 저축 링 · 투자 라인을 좌우/상하 2축으로 넘기며 일 · 주 · 월 확인 | `selectors.ts` 원장 파생 · 차트 라이브러리 없이 SVG + Motion 직접 구현 |
+| **피드** | 소득 · 소비 · 지역이 비슷한 또래 그룹 탐색 및 금융 스토리 카드 | 실제 금액 대신 구간 비교 · 서버 모드에서 월별 소득대 평균 API 연동 |
+| **미션** | 예산 챌린지 · 금융 퀴즈 참여 및 포인트 리워드 확인 | 거래 원장에서 달성 여부 직접 파생 |
+| **기록** | 하루 소비를 6종 화풍 AI 그림일기로 남기고 9:16 Wrapped 카드 저장 | `html-to-image` 카드 내보내기 · 서버 모드 월별 요약 · 날짜별 거래 연동 |
+| **분석** | 최근 3개월 습관 기반 6개월 투영 그래프 · 또래 기준선 비교 · AI 코치 시연 | 근거 있는 선형 투영 SVG + 시연 코치 대화 흐름 |
 
 <details>
-<summary>모바일 화면 더 보기</summary>
+<summary>5개 모바일 화면 전체 보기</summary>
 
-<img src="docs/assets/screens/demo-mobile.png" alt="FinMate 마이 모바일 화면" width="260" />
-<img src="docs/assets/screens/feed-mobile.png" alt="FinMate 또래 피드 화면" width="260" />
-<img src="docs/assets/screens/insights-mobile.png" alt="FinMate 분석과 AI 코치 시연 화면" width="260" />
-<img src="docs/assets/screens/missions-mobile.png" alt="FinMate 미션 화면" width="260" />
-<img src="docs/assets/screens/diary-mobile.png" alt="FinMate 소비 기록 화면" width="260" />
+<p>
+<img src="docs/assets/screens/demo-mobile.png" alt="FinMate 마이 모바일 화면" width="165" />
+<img src="docs/assets/screens/feed-mobile.png" alt="FinMate 피드 모바일 화면" width="165" />
+<img src="docs/assets/screens/missions-mobile.png" alt="FinMate 미션 모바일 화면" width="165" />
+<img src="docs/assets/screens/diary-mobile.png" alt="FinMate 기록 모바일 화면" width="165" />
+<img src="docs/assets/screens/insights-mobile.png" alt="FinMate 분석 모바일 화면" width="165" />
+</p>
 
 </details>
+
+## 프론트엔드 데이터 흐름
+
+발표 · 시연용 고정 목 데이터와 실제 `finmate-api` 원장 응답을 별도 화면으로 나누지 않고, `src/data/source.tsx` 경계 하나에서 전환하도록 설계했습니다.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="FinMate 웹앱 데이터 흐름 아키텍처" width="920"/></picture>
+
+## 주요 설계 결정과 트레이드오프
+
+### 1. 시연 모드와 실서버 원장을 같은 UI 경계(`source.tsx`)에서 전환
+
+- **왜 이렇게 정했나**: 발표 · 촬영에는 재현 가능한 고정 데이터가 필요하지만, 서버 연동 시 별도 화면을 복제하면 UI가 둘로 갈라집니다. 반대로 서버 오류나 미적재 기간(`NO_DATA`)을 조용히 시연 금액으로 덮어쓰면 사용자가 가짜 잔액을 실제 데이터로 오해합니다.
+- **선택**: `VITE_API_URL` 유무로 데이터 공급자만 바꾸고, 서버 모드에서 연결된 영역(마이 예산 · 소비 TOP 5, 피드 더보기 또래 평균, 기록 월별 요약 · 날짜별 거래)은 5xx 오류나 `NO_DATA`를 시연 금액으로 숨기지 않고 상태 그대로 노출합니다.
+- **포기한 것**: 시연 콘텐츠 성격이 강한 피드 스토리 카드 · AI 코치 대화는 서버 모드에서도 기존 시연 공급 경로를 유지해 데모 완성도를 지켰습니다.
+
+### 2. 차트 라이브러리 의존성 0개: 원장 순수 셀렉터 + 커스텀 SVG
+
+- **왜 이렇게 정했나**: 범용 차트 라이브러리는 사인파로 출렁이는 물잔 예산 게이지나 2축 캐러셀 전환 같은 모바일 인터랙션을 맞추기 어렵고 번들 크기만 키웁니다.
+- **선택**: 모든 화면 수치를 `src/data/selectors.ts`의 거래 원장 순수 셀렉터로 통일하고, 물잔 · 저축 링 · 투영 라인을 커스텀 SVG + Motion으로 직접 그렸습니다.
+
+<details>
+<summary>E2E 경계 검증 시나리오 요약 (Playwright)</summary>
+
+- [`e2e/original-ui.spec.ts`](e2e/original-ui.spec.ts): 5개 탭 기본 시연, 일 · 주 · 월 전환, 소비 · 저축 · 투자 카드, 9:16 공유 카드 흐름 검증
+- [`e2e/spending.spec.ts`](e2e/spending.spec.ts): 실서버 API 금액 전환, 503 오류 주입 시 시연 금액 폴백 금지, 미적재 날짜 조회 시 `NO_DATA` 표기 고정
+
+</details>
+
+## 코드 읽기 지도 (Start Here)
+
+| 관심 주제 | 핵심 파일 | 확인할 내용 |
+|---|---|---|
+| 데이터 경계 (목 ↔ 서버) | [`src/data/source.tsx`](src/data/source.tsx) · [`src/data/use-api-resource.ts`](src/data/use-api-resource.ts) | `VITE_API_URL` 분기 및 오류 · `NO_DATA` 상태 격리 |
+| 원장 파생 순수 셀렉터 | [`src/data/selectors.ts`](src/data/selectors.ts) · [`src/data/insights.ts`](src/data/insights.ts) | 일 · 주 · 월 집계 및 6개월 습관 투영 계산 |
+| API 클라이언트 계약 | [`src/api/client.ts`](src/api/client.ts) | `finmate-api` 엔드포인트 호출 및 응답 타입 매핑 |
+| 5탭 라우터 · 레이아웃 | [`src/app/router.tsx`](src/app/router.tsx) · [`src/app/layouts/TabLayout.tsx`](src/app/layouts/TabLayout.tsx) | 모바일 390×844 프레임 및 5탭 네비게이션 |
+| 핵심 화면 | [`src/features/feed/PeerComparisonSheet.tsx`](src/features/feed/PeerComparisonSheet.tsx) · [`src/features/diary/DiaryPage.tsx`](src/features/diary/DiaryPage.tsx) | 또래 비교 시트 · 그림일기 갤러리 구현 |
 
 ## 실행 방법
 
 ```bash
+# 1. 고정 시연 모드 (http://localhost:5175)
 npm ci
 npm run dev -- --host 127.0.0.1 --port 5175
-```
 
-`http://localhost:5175`에서 고정 시연 모드로 열립니다. [FinMate API](https://github.com/gaga-studio/finmate-api) 데모 서버(`:18081`)를 함께 띄운 뒤 아래 명령을 쓰면 마이 · 피드 더보기 · 기록 탭이 실제 합성 원장에 연결됩니다.
-
-```bash
+# 2. finmate-api(:18081) 연동 서버 모드
 VITE_API_URL=http://localhost:5175 npm run dev -- --host 127.0.0.1 --port 5175
 ```
 
-## 한계
+## 한계 및 문서
 
 - 실제 은행 계좌나 실사용자의 금융 정보를 연동하지 않으며, 기본 실행은 고정 합성 데이터 시연 모드입니다.
-- 서버 모드에서도 피드 스토리 · 그룹 카드, 분석 · AI 코치, 미션 · 저축 · 투자 화면은 팀 시연 콘텐츠를 사용합니다.
-- 온보딩 설문 · 리서치(97명 설문 · 108명 화면 조사)와 데이터 EDA는 팀원의 작업이며, 이 앱 시연이 실제 재방문 효과를 입증한 것은 아닙니다.
-
-## 사용 기술
-
-React 19 · TypeScript · Vite · Tailwind CSS v4 · Motion · React Router 7 · 커스텀 SVG · html-to-image · Playwright
-
-## 문서
-
-- [시연 흐름](docs/시연-플로우.md) · [화면 디자인 가이드](docs/design-guide.md) · [개발 · 실행 구조](docs/SERVICE_GUIDE.md) · [검증 기록](docs/VERIFICATION.md) · [이미지 출처](docs/assets/README.md)
-- [FinMate API](https://github.com/gaga-studio/finmate-api) · [데이터 프로젝트](https://github.com/gaga-studio/finmate-data)
+- 온보딩 설문(97명) · 화면 컨셉 조사(108명)와 데이터 EDA는 팀 협업 영역이며, 시연 앱이 실제 장기 재방문율을 입증한 것은 아닙니다.
+- **상세 문서**: [시연 흐름](docs/시연-플로우.md) · [디자인 가이드](docs/design-guide.md) · [개발 · 실행 구조](docs/SERVICE_GUIDE.md) · [검증 기록](docs/VERIFICATION.md) · [이미지 출처](docs/assets/README.md)
