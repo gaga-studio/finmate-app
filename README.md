@@ -14,7 +14,15 @@
 
 팀의 97명 설문과 108명 홈 화면 컨셉 테스트에서 20대는 복잡한 숫자 표보다 **직관적인 시각 비교와 오늘 당장 끝내는 작은 행동**에 반응했습니다. 그래서 `피드(동기) → 마이(현재 상태) → 미션(오늘 행동) → 기록(회고) → 분석(미래 투영)`으로 이어지는 5탭 모바일 구조를 설계했습니다.
 
-![FinMate의 마이 화면과 하단 5개 탭](docs/assets/screens/demo-desktop.png)
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="docs/assets/screens/demo-mobile.png" alt="FinMate 마이 모바일 화면" width="160" /><br/><sub><b>1. 마이</b><br/>물잔 예산 · 저축 · 투자</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/feed-mobile.png" alt="FinMate 피드 모바일 화면" width="160" /><br/><sub><b>2. 피드</b><br/>또래 비교 · 그룹 탐색</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/missions-mobile.png" alt="FinMate 미션 모바일 화면" width="160" /><br/><sub><b>3. 미션</b><br/>예산 챌린지 · 포인트</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/diary-mobile.png" alt="FinMate 기록 모바일 화면" width="160" /><br/><sub><b>4. 기록</b><br/>AI 그림일기 · 9:16 카드</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/insights-mobile.png" alt="FinMate 분석 모바일 화면" width="160" /><br/><sub><b>5. 분석</b><br/>6개월 투영 · AI 코치</sub></td>
+  </tr>
+</table>
 
 | 탭 | 사용자 경험 | 데이터 원천 · 핵심 구현 |
 |---|---|---|
@@ -23,19 +31,6 @@
 | **미션** | 예산 챌린지 · 금융 퀴즈 참여 및 포인트 리워드 확인 | 거래 원장에서 달성 여부 직접 파생 |
 | **기록** | 하루 소비를 6종 화풍 AI 그림일기로 남기고 9:16 Wrapped 카드 저장 | `html-to-image` 카드 내보내기 · 서버 모드 월별 요약 · 날짜별 거래 연동 |
 | **분석** | 최근 3개월 습관 기반 6개월 투영 그래프 · 또래 기준선 비교 · AI 코치 시연 | 근거 있는 선형 투영 SVG + 시연 코치 대화 흐름 |
-
-<details>
-<summary>5개 모바일 화면 전체 보기</summary>
-
-<p>
-<img src="docs/assets/screens/demo-mobile.png" alt="FinMate 마이 모바일 화면" width="165" />
-<img src="docs/assets/screens/feed-mobile.png" alt="FinMate 피드 모바일 화면" width="165" />
-<img src="docs/assets/screens/missions-mobile.png" alt="FinMate 미션 모바일 화면" width="165" />
-<img src="docs/assets/screens/diary-mobile.png" alt="FinMate 기록 모바일 화면" width="165" />
-<img src="docs/assets/screens/insights-mobile.png" alt="FinMate 분석 모바일 화면" width="165" />
-</p>
-
-</details>
 
 ## 프론트엔드 데이터 흐름
 
