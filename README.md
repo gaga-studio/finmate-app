@@ -65,7 +65,15 @@
 
 발표 · 시연용 고정 목 데이터와 실제 `finmate-api` 원장 응답을 별도 화면으로 나누지 않고, `src/data/source.tsx` 경계 하나에서 전환하도록 설계했습니다.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="FinMate 웹앱 데이터 흐름 아키텍처" width="920"/></picture>
+```mermaid
+flowchart LR
+  Env["VITE_API_URL 유무"] --> Source["src/data/source.tsx<br/>단일 데이터 공급 경계"]
+  Source -->|미설정: 발표 · 시연| Mock["고정 목 데이터<br/>재현 가능한 데모"]
+  Source -->|설정: 실서버 연동| API["finmate-api<br/>원장 · 또래 · 기록 · NO_DATA 노출"]
+  Mock --> Selectors["src/data/selectors.ts<br/>원장 순수 셀렉터"]
+  API --> Selectors
+  Selectors --> UI["5개 탭 · 커스텀 SVG<br/>차트 라이브러리 의존성 0개"]
+```
 
 ## 주요 설계 결정과 트레이드오프
 
